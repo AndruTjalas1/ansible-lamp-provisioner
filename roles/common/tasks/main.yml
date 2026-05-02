@@ -1,0 +1,41 @@
+---
+# roles/common/tasks/main.yml
+# Baseline tasks that run on every host
+
+- name: Update apt package cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install common packages
+  apt:
+    name:
+      - curl
+      - vim
+      - git
+      - ufw
+      - unattended-upgrades
+    state: present
+
+- name: Set system timezone
+  timezone:
+    name: "{{ timezone }}"
+
+- name: Create deploy user
+  user:
+    name: "{{ deploy_user }}"
+    shell: /bin/bash
+    groups: sudo
+    append: yes
+    state: present
+
+- name: Allow SSH through firewall
+  ufw:
+    rule: allow
+    port: ssh
+    proto: tcp
+
+- name: Enable UFW firewall
+  ufw:
+    state: enabled
+    policy: deny

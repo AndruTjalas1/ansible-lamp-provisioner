@@ -1,0 +1,6 @@
+---
+# roles/common/defaults/main.yml
+# Default variables — override in inventory or group_vars
+
+timezone: America/Phoenix
+deploy_user: deploy

@@ -1,0 +1,37 @@
+---
+# roles/database/tasks/main.yml
+
+- name: Install MySQL and Python MySQL library
+  apt:
+    name:
+      - mysql-server
+      - python3-pymysql
+    state: present
+
+- name: Ensure MySQL is running and enabled
+  service:
+    name: mysql
+    state: started
+    enabled: yes
+
+- name: Create application database
+  mysql_db:
+    name: "{{ db_name }}"
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+
+- name: Create database user with limited privileges
+  mysql_user:
+    name: "{{ db_user }}"
+    password: "{{ db_password }}"
+    priv: "{{ db_name }}.*:SELECT,INSERT,UPDATE,DELETE"
+    host: localhost
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+
+- name: Allow MySQL port through firewall (webservers only)
+  ufw:
+    rule: allow
+    port: "3306"
+    proto: tcp
+    src: "{{ hostvars['web01']['ansible_host'] }}"

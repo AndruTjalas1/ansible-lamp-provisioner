@@ -1,0 +1,18 @@
+---
+# site.yml — main entry point
+# Run with: ansible-playbook -i inventory/hosts.ini site.yml --ask-vault-pass
+
+- name: Apply common baseline configuration
+  hosts: all
+  roles:
+    - common
+
+- name: Provision web server
+  hosts: webservers
+  roles:
+    - webserver
+
+- name: Provision database server
+  hosts: dbservers
+  roles:
+    - database

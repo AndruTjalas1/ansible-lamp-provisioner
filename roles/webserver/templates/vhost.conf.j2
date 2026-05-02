@@ -1,0 +1,16 @@
+# roles/webserver/templates/vhost.conf.j2
+# This file is managed by Ansible — do not edit manually
+
+<VirtualHost *:80>
+    ServerName {{ app_domain }}
+    DocumentRoot {{ doc_root }}
+
+    <Directory {{ doc_root }}>
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/{{ app_name }}_error.log
+    CustomLog ${APACHE_LOG_DIR}/{{ app_name }}_access.log combined
+</VirtualHost>

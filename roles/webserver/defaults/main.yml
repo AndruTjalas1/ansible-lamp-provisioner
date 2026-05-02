@@ -1,0 +1,6 @@
+---
+# roles/webserver/defaults/main.yml
+
+app_name: myapp
+app_domain: example.com
+doc_root: /var/www/{{ app_name }}

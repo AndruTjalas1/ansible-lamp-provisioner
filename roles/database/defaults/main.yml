@@ -1,0 +1,7 @@
+---
+# roles/database/defaults/main.yml
+# db_password is intentionally NOT set here — it must come from Ansible Vault
+# See: ansible-vault create group_vars/all/vault.yml
+
+db_name: appdb
+db_user: appuser

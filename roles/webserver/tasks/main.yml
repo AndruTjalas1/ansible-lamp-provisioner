@@ -1,0 +1,55 @@
+---
+# roles/webserver/tasks/main.yml
+
+- name: Install Apache and PHP
+  apt:
+    name:
+      - apache2
+      - php
+      - libapache2-mod-php
+      - php-mysql
+    state: present
+
+- name: Enable Apache modules
+  apache2_module:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - rewrite
+    - headers
+  notify: restart apache
+
+- name: Deploy virtual host config from template
+  template:
+    src: vhost.conf.j2
+    dest: /etc/apache2/sites-available/{{ app_name }}.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart apache
+
+- name: Enable the virtual host
+  command: a2ensite {{ app_name }}.conf
+  args:
+    creates: /etc/apache2/sites-enabled/{{ app_name }}.conf
+  notify: restart apache
+
+- name: Disable the default Apache site
+  command: a2dissite 000-default.conf
+  args:
+    removes: /etc/apache2/sites-enabled/000-default.conf
+  notify: restart apache
+
+- name: Deploy sample index page
+  copy:
+    src: index.html
+    dest: /var/www/{{ app_name }}/index.html
+    owner: www-data
+    group: www-data
+    mode: '0644'
+
+- name: Allow HTTP through firewall
+  ufw:
+    rule: allow
+    port: "80"
+    proto: tcp

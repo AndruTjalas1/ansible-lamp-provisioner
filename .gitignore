@@ -1,0 +1,19 @@
+# Ansible retry files
+*.retry
+
+# Vault password file — never commit this
+.vault_pass
+.vault_pass.txt
+
+# SSH keys
+*.pem
+*.key
+id_rsa*
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
