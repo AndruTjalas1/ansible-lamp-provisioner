@@ -40,6 +40,14 @@
     removes: /etc/apache2/sites-enabled/000-default.conf
   notify: restart apache
 
+- name: Create document root directory
+  file:
+    path: /var/www/{{ app_name }}
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
 - name: Deploy sample index page
   copy:
     src: index.html

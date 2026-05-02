@@ -29,9 +29,8 @@
     state: present
     login_unix_socket: /var/run/mysqld/mysqld.sock
 
-- name: Allow MySQL port through firewall (webservers only)
+- name: Allow MySQL port through firewall
   ufw:
     rule: allow
     port: "3306"
     proto: tcp
-    src: "{{ hostvars['web01']['ansible_host'] }}"
