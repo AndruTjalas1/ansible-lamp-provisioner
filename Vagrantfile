@@ -24,7 +24,7 @@ Vagrant.configure("2") do |config|
     db.vm.hostname = "db01"
     db.vm.network "private_network", ip: "192.168.56.11"
     db.vm.provider "virtualbox" do |vb|
-      vb.memory = "512"
+      vb.memory = "1024"
       vb.cpus = 1
       vb.name = "lamp-db01"
     end

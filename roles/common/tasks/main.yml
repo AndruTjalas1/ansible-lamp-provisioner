@@ -2,10 +2,36 @@
 # roles/common/tasks/main.yml
 # Baseline tasks that run on every host
 
+- name: Stop apt services that hold locks
+  shell: |
+    systemctl stop unattended-upgrades apt-daily.service apt-daily-upgrade.service || true
+  args:
+    executable: /bin/bash
+  changed_when: false
+
+- name: Wait for apt processes to finish
+  shell: |
+    timeout=300
+    start=$(date +%s)
+    while pgrep -f "[a]pt.systemd.daily|[u]nattended-upgrades|[a]pt-get|[d]pkg" >/dev/null 2>&1; do
+      now=$(date +%s)
+      if [ $((now - start)) -ge $timeout ]; then
+        pgrep -af "[a]pt.systemd.daily|[u]nattended-upgrades|[a]pt-get|[d]pkg" || true
+        exit 1
+      fi
+      sleep 5
+    done
+  args:
+    executable: /bin/bash
+  changed_when: false
+
 - name: Update apt package cache
-  apt:
-    update_cache: yes
-    cache_valid_time: 3600
+  shell: apt-get update -o Dpkg::Lock::Timeout=300
+  register: apt_update_result
+  retries: 2
+  delay: 10
+  until: apt_update_result is succeeded
+  changed_when: false
 
 - name: Install common packages
   apt:

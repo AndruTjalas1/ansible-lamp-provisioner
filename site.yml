@@ -4,15 +4,18 @@
 
 - name: Apply common baseline configuration
   hosts: all
+  become: true
   roles:
     - common
 
 - name: Provision web server
   hosts: webservers
+  become: true
   roles:
     - webserver
 
 - name: Provision database server
   hosts: dbservers
+  become: true
   roles:
     - database
